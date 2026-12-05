@@ -1,0 +1,11 @@
+{
+  "name": "sistem-kalkulator-panjar-pa-cimahi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem Kalkulator Panjar Biaya Perkara PA Kota Cimahi - KP Muhammad Ilham (2311043)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
