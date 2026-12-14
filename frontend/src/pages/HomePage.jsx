@@ -36,7 +36,7 @@ export default function HomePage() {
   const { settings, caseTypes, wilayah, announcements, stats } = useAppData();
   const location = useLocation();
 
-  const [heroTab, setHeroTab] = useState('calc'); // 'calc' | 'search'
+  const [heroTab, setHeroTab] = useState('calc');
   const [heroSearchInput, setHeroSearchInput] = useState('');
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [tickerHidden, setTickerHidden] = useState(false);
@@ -118,7 +118,6 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
-      {/* 1. HERO SECTION (Exact PA Cimahi Visuals) */}
       <section className="hero">
         <div className="hero__bg-photo" />
         <div className="hero__bg-pattern" />
@@ -127,7 +126,7 @@ export default function HomePage() {
         {!tickerHidden && (
           <div className="hero__ticker">
             <span className="hero__ticker-badge">
-              <Megaphone size={13} /> INFO PANJAR
+              <Megaphone size={13} /> Pengumuman:
             </span>
             <div
               className="hero__ticker-content"
@@ -185,7 +184,7 @@ export default function HomePage() {
             </div>
 
             <form className="hero__search-bar" onSubmit={handleHeroSubmit}>
-              <Search size={18} style={{ color: 'var(--gray-400)', marginLeft: 8, flexShrink: 0 }} />
+              <Search size={18} style={{ color: 'rgba(255, 255, 255, 0.88)', flexShrink: 0 }} />
               <input
                 type="text"
                 className="hero__search-input"
@@ -200,35 +199,24 @@ export default function HomePage() {
               <button type="submit" className="hero__search-btn">
                 {heroTab === 'calc' ? (
                   <>
-                    <Calculator size={16} /> Mulai Hitung
+                    <Calculator size={15} /> Mulai Hitung
                   </>
                 ) : (
                   <>
-                    <Search size={16} /> Cari Info
+                    <Search size={15} /> Cari Info
                   </>
                 )}
               </button>
             </form>
           </div>
         </div>
-
-        <div className="hero__wave" aria-hidden="true">
-          <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-            <path
-              fill="#fafbfc"
-              d="M0,45 C240,95 480,0 720,45 C960,90 1200,15 1440,52 L1440,90 L0,90 Z"
-            />
-          </svg>
-        </div>
       </section>
 
-      {/* 2. INTERACTIVE KALKULATOR PANJAR SECTION */}
       <PanjarCalculator
         preselectedCaseId={preselectedCaseId}
         preselectedWilayahId={preselectedWilayahId}
       />
 
-      {/* 3. QUICK ACCESS GRID (Jenis Perkara & Layanan) */}
       <section className="quick-access" id="layanan">
         <div className="container">
           <div className="quick-access__header">
@@ -279,7 +267,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. STATS / RINGKASAN TRANSPARANSI */}
       <section className="stats-section">
         <div className="container">
           <div className="stats-section__header">
@@ -323,7 +310,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. DIREKTORI RADIUS & PENGUMUMAN SK */}
       <section className="news-section">
         <div className="container">
           <div className="quick-access__header">
@@ -418,7 +404,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Modals */}
       <GlobalSearchModal
         isOpen={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}

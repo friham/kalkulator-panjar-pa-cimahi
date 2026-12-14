@@ -200,25 +200,21 @@ function seedInitialData() {
       rMap[row.zone_code] = row.id;
     }
     const wilayahList = [
-      // Kecamatan Cimahi Selatan (5 Kelurahan)
       ['Cimahi Selatan', 'Utama', rMap.R1, 'Lokasi Kantor Pengadilan Agama Kota Cimahi'],
       ['Cimahi Selatan', 'Leuwigajah', rMap.R1, 'Berbatasan langsung dengan Kelurahan Utama'],
       ['Cimahi Selatan', 'Cibeber', rMap.R2, 'Kecamatan Cimahi Selatan'],
       ['Cimahi Selatan', 'Cibeureum', rMap.R2, 'Kecamatan Cimahi Selatan'],
       ['Cimahi Selatan', 'Melong', rMap.R2, 'Kecamatan Cimahi Selatan'],
-      // Kecamatan Cimahi Tengah (6 Kelurahan)
       ['Cimahi Tengah', 'Baros', rMap.R1, 'Dekat akses Jalan Baros'],
       ['Cimahi Tengah', 'Cigugur Tengah', rMap.R2, 'Kecamatan Cimahi Tengah'],
       ['Cimahi Tengah', 'Cimahi', rMap.R2, 'Kecamatan Cimahi Tengah'],
       ['Cimahi Tengah', 'Karangmekar', rMap.R2, 'Kecamatan Cimahi Tengah'],
       ['Cimahi Tengah', 'Padasuka', rMap.R2, 'Kecamatan Cimahi Tengah'],
       ['Cimahi Tengah', 'Setiamanah', rMap.R2, 'Kecamatan Cimahi Tengah'],
-      // Kecamatan Cimahi Utara (4 Kelurahan)
       ['Cimahi Utara', 'Cibabat', rMap.R2, 'Kecamatan Cimahi Utara'],
       ['Cimahi Utara', 'Pasirkaliki', rMap.R2, 'Kecamatan Cimahi Utara'],
       ['Cimahi Utara', 'Citeureup', rMap.R3, 'Kecamatan Cimahi Utara bagian utara'],
       ['Cimahi Utara', 'Cipageran', rMap.R3, 'Kecamatan Cimahi Utara bagian atas'],
-      // Kategori Khusus
       ['Luar Wilayah Yurisdiksi', 'Luar Kota Cimahi (Tabayun / Delegasi)', rMap.LUAR, 'Panggilan delegasi via PA setempat'],
       ['Domisili Tidak Diketahui', 'Ghaib (Alamat Tidak Diketahui)', rMap.GHAIB, 'Khusus pihak tergugat/termohon yang tidak diketahui keberadaannya']
     ];

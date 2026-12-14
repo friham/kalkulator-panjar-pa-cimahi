@@ -31,7 +31,6 @@ export default function AdminDashboard() {
   const [overview, setOverview] = useState({ logs: [], byCaseType: [] });
   const [notice, setNotice] = useState('');
 
-  // Editable states
   const [radiusEdits, setRadiusEdits] = useState({});
   const [compEdits, setCompEdits] = useState({});
   const [settingsForm, setSettingsForm] = useState({});
@@ -169,7 +168,6 @@ export default function AdminDashboard() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--surface-bg)' }}>
-      {/* Top Admin Header */}
       <header
         style={{
           background: 'linear-gradient(135deg, #0d3311, #1b5e20)',
@@ -183,7 +181,13 @@ export default function AdminDashboard() {
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <img src="/images/logo-pa-cimahi.png" alt="Logo PA Cimahi" width="42" height="42" />
+            <img
+              src="/images/logo-pa-cimahi.png"
+              alt="Logo PA Cimahi"
+              width="40"
+              height="46"
+              style={{ objectFit: 'contain' }}
+            />
             <div>
               <h1 style={{ margin: 0, fontSize: '1.15rem' }}>Admin Dashboard — Kalkulator Panjar</h1>
               <div style={{ fontSize: '0.78rem', color: 'var(--gold-300)' }}>
@@ -219,7 +223,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Navigation Tabs */}
         <div className="news-filters" style={{ justifyContent: 'flex-start', marginBottom: '1.75rem' }}>
           {[
             { id: 'overview', label: 'Ringkasan & Riwayat', icon: BarChart3 },
@@ -243,7 +246,6 @@ export default function AdminDashboard() {
           })}
         </div>
 
-        {/* TAB 1: OVERVIEW & LOGS */}
         {tab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div className="stats-section__grid">
@@ -297,7 +299,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* TAB 2: RADIUS & WILAYAH */}
         {tab === 'radius' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
             <div className="cms-table-responsive">
@@ -375,7 +376,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* TAB 3: KOMPONEN BIAYA TETAP */}
         {tab === 'components' && (
           <div className="cms-table-responsive">
             <table className="cms-content-table">
@@ -417,7 +417,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* TAB 4: JENIS PERKARA */}
         {tab === 'cases' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
             <form
@@ -508,7 +507,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* TAB 5: PENGATURAN & PENGUMUMAN */}
         {tab === 'settings' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
             <form onSubmit={handleSaveSettings} className="survey-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>

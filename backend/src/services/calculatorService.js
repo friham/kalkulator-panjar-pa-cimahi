@@ -78,7 +78,6 @@ export function calculatePanjar({
     subtotal: prosesAtk
   });
 
-  // Panggilan Penggugat/Pemohon
   const pCalls = isEcourts ? 0 : caseType.default_p_calls;
   const pCallSubtotal = pCalls * pWilayah.tarif_panggilan;
   breakdown.push({
@@ -92,7 +91,6 @@ export function calculatePanjar({
     subtotal: pCallSubtotal
   });
 
-  // Panggilan Tergugat/Termohon
   if (caseType.category === 'gugatan' && tWilayah) {
     const tCallsPerParty = caseType.default_t_calls;
     const totalTCalls = tCallsPerParty * totalTParties;
@@ -106,7 +104,6 @@ export function calculatePanjar({
       subtotal: tCallSubtotal
     });
 
-    // Ikrar Talak (khusus Cerai Talak)
     if (caseType.has_ikrar) {
       const ikrarP = isEcourts ? 0 : pWilayah.tarif_panggilan;
       const ikrarT = tWilayah.tarif_panggilan * totalTParties;
@@ -122,7 +119,6 @@ export function calculatePanjar({
       });
     }
 
-    // PNBP Panggilan Pertama
     const pnbpPanggilParties = isEcourts ? totalTParties : 1 + totalTParties;
     breakdown.push({
       code: 'PNBP_PANGGILAN',
@@ -133,7 +129,6 @@ export function calculatePanjar({
       subtotal: pnbpPanggilUnit * pnbpPanggilParties
     });
 
-    // Pemberitahuan Isi Putusan (PBT)
     if (caseType.has_pbt) {
       const pbtCount = totalTParties;
       const pbtAmount = pbtCount * tWilayah.tarif_panggilan;
@@ -156,7 +151,6 @@ export function calculatePanjar({
       });
     }
   } else {
-    // Permohonan: PNBP panggilan pertama (1 pihak jika reguler)
     if (!isEcourts) {
       breakdown.push({
         code: 'PNBP_PANGGILAN',

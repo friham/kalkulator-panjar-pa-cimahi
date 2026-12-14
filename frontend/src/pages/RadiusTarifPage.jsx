@@ -36,7 +36,6 @@ export default function RadiusTarifPage() {
           </p>
         </div>
 
-        {/* Summary Radius Zones */}
         <div className="stats-section__grid" style={{ marginBottom: '2.5rem' }}>
           {radiusZones.map((rz) => (
             <div key={rz.id} className="survey-card">
@@ -55,7 +54,6 @@ export default function RadiusTarifPage() {
           ))}
         </div>
 
-        {/* Search & Filter */}
         <div
           style={{
             display: 'flex',
@@ -95,7 +93,6 @@ export default function RadiusTarifPage() {
           </div>
         </div>
 
-        {/* Table Wilayah */}
         <div className="cms-table-responsive" style={{ marginBottom: '3.5rem' }}>
           <table className="cms-content-table">
             <thead>
@@ -123,7 +120,6 @@ export default function RadiusTarifPage() {
           </table>
         </div>
 
-        {/* Komponen Biaya Tetap */}
         <div id="komponen">
           <h2 className="section-title" style={{ fontSize: '1.6rem', marginBottom: '1rem' }}>
             Komponen Biaya Tetap & PNBP

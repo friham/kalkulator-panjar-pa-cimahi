@@ -31,7 +31,6 @@ router.get('/auth/me', requireAuth, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-// Admin Overview & Calculation Logs
 router.get('/admin/overview', requireAuth, (_req, res) => {
   const logs = queryAll(
     `SELECT l.id, l.registration_mode, l.extra_t_count, l.total_amount, l.created_at,
@@ -57,7 +56,6 @@ router.get('/admin/overview', requireAuth, (_req, res) => {
   res.json({ success: true, data: { logs, byCaseType } });
 });
 
-// Update fixed cost component
 router.put('/admin/cost-components/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const { name, amount, description } = req.body || {};
@@ -78,7 +76,6 @@ router.put('/admin/cost-components/:id', requireAuth, (req, res) => {
   return res.json({ success: true, data: queryOne('SELECT * FROM cost_components WHERE id = ?', [id]) });
 });
 
-// Update radius zone tarif
 router.put('/admin/radius-zones/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const { zone_name, tarif_panggilan, description } = req.body || {};
@@ -97,7 +94,6 @@ router.put('/admin/radius-zones/:id', requireAuth, (req, res) => {
   return res.json({ success: true, data: queryOne('SELECT * FROM radius_zones WHERE id = ?', [id]) });
 });
 
-// Update wilayah radius mapping
 router.put('/admin/wilayah/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const { radius_zone_id, notes } = req.body || {};
@@ -112,7 +108,6 @@ router.put('/admin/wilayah/:id', requireAuth, (req, res) => {
   return res.json({ success: true, data: queryOne('SELECT * FROM wilayah_kelurahan WHERE id = ?', [id]) });
 });
 
-// Case types CRUD
 router.post('/admin/case-types', requireAuth, (req, res) => {
   const { name, category, default_p_calls, default_t_calls, has_pbt, has_ikrar, description } = req.body || {};
   if (!name || !category) {
@@ -168,7 +163,6 @@ router.delete('/admin/case-types/:id', requireAuth, (req, res) => {
   return res.json({ success: true });
 });
 
-// Announcements CRUD
 router.post('/admin/announcements', requireAuth, (req, res) => {
   const { title, category, excerpt, content, doc_number, published_at } = req.body || {};
   if (!title || !content) {
@@ -195,7 +189,6 @@ router.delete('/admin/announcements/:id', requireAuth, (req, res) => {
   return res.json({ success: true });
 });
 
-// Site settings update
 router.put('/admin/settings', requireAuth, (req, res) => {
   const updates = req.body || {};
   for (const [key, value] of Object.entries(updates)) {

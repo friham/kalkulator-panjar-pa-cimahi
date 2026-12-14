@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Lock, User } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ShieldCheck, Lock, User, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { api } from '../../services/api';
+import './LoginPage.css';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -29,108 +31,103 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #0d3311 0%, #1b5e20 60%, #2e7d32 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem'
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 430,
-          background: '#ffffff',
-          borderRadius: 20,
-          boxShadow: 'var(--shadow-2xl)',
-          overflow: 'hidden',
-          border: '2px solid rgba(212, 175, 55, 0.45)'
-        }}
-      >
-        <div
-          style={{
-            background: '#0d3311',
-            color: '#ffffff',
-            padding: '1.75rem 1.5rem',
-            textAlign: 'center',
-            borderBottom: '3px solid var(--gold-500)'
-          }}
-        >
-          <img
-            src="/images/logo-pa-cimahi.png"
-            alt="Logo PA Cimahi"
-            width="58"
-            height="58"
-            style={{ marginBottom: 10 }}
-          />
-          <h1 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>
-            Panel Administrator
-          </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--gold-300)' }}>
-            Kalkulator Panjar Biaya Perkara • PA Kota Cimahi
-          </p>
+    <div className="admin-login-page">
+      <div className="admin-login__bg" />
+      <div className="admin-login__overlay" />
+
+      <div className="admin-login__card animate-fade-in-up">
+        <div className="admin-login__brand-panel">
+          <div className="admin-login__brand-top">
+            <div className="admin-login__logo-wrap">
+              <img
+                src="/images/logo-pa-cimahi.png"
+                alt="Logo Pengadilan Agama Kota Cimahi"
+                className="admin-login__logo"
+              />
+            </div>
+
+            <span className="admin-login__badge">
+              <ShieldCheck size={13} /> Panel Administrator
+            </span>
+
+            <h1 className="admin-login__brand-title">
+              Sistem Kalkulator Panjar Biaya Perkara
+            </h1>
+
+            <p className="admin-login__brand-desc">
+              Pengadilan Agama Kota Cimahi Kelas IA. Kelola tarif zona radius 15 kelurahan Kota
+              Cimahi, komponen PNBP/ATK, jenis perkara, serta pengumuman SK secara dinamis.
+            </p>
+          </div>
+
+          <Link to="/" className="admin-login__back-link">
+            <ArrowLeft size={15} /> Kembali ke Halaman Utama
+          </Link>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}
-        >
+        <form className="admin-login__form-panel" onSubmit={handleSubmit}>
           <div>
-            <label className="calc-label" style={{ marginBottom: 6 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <User size={15} /> Username
-              </span>
-            </label>
-            <input
-              type="text"
-              className="calc-input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
+            <h2 className="admin-login__form-title">Masuk ke Dashboard</h2>
+            <p className="admin-login__form-sub">
+              Masukkan akun administrator untuk mengelola konfigurasi tarif.
+            </p>
           </div>
 
           <div>
-            <label className="calc-label" style={{ marginBottom: 6 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Lock size={15} /> Password
-              </span>
+            <label className="calc-label" style={{ marginBottom: 6 }} htmlFor="login-username">
+              Username
             </label>
-            <input
-              type="password"
-              className="calc-input"
-              placeholder="Masukkan password admin..."
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          {error && (
-            <div style={{ color: 'var(--error)', fontSize: '0.84rem', fontWeight: 600 }}>
-              {error}
+            <div className="admin-login__input-wrap">
+              <User size={16} className="admin-login__input-icon" />
+              <input
+                id="login-username"
+                type="text"
+                className="admin-login__input"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
-          )}
+          </div>
 
-          <button type="submit" className="btn-primary" disabled={loading}>
-            <ShieldCheck size={17} />
+          <div>
+            <label className="calc-label" style={{ marginBottom: 6 }} htmlFor="login-password">
+              Password
+            </label>
+            <div className="admin-login__input-wrap">
+              <Lock size={16} className="admin-login__input-icon" />
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                className="admin-login__input"
+                placeholder="Masukkan password admin..."
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="admin-login__eye-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+
+          {error && <div className="admin-login__error">{error}</div>}
+
+          <button type="submit" className="btn-primary" style={{ padding: '0.85rem 1.25rem' }} disabled={loading}>
+            <ShieldCheck size={18} />
             {loading ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
           </button>
 
-          <div
-            style={{
-              background: 'var(--gray-50)',
-              border: '1px solid var(--gray-200)',
-              borderRadius: 10,
-              padding: '0.7rem 0.9rem',
-              fontSize: '0.78rem',
-              color: 'var(--gray-600)'
-            }}
-          >
-            Akun default demo KP: <code>admin</code> / <code>admin123</code>
+          <div className="admin-login__demo-box">
+            <span>Akun Demo KP:</span>
+            <span>
+              <code>admin</code> / <code>admin123</code>
+            </span>
           </div>
         </form>
       </div>

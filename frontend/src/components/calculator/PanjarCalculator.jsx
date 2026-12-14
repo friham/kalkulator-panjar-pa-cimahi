@@ -63,7 +63,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
     [wilayah, tWilayahId]
   );
 
-  // Initialize sensible defaults when data loads
   useEffect(() => {
     if (caseTypes.length > 0 && !caseTypeId) {
       setCaseTypeId(String(caseTypes[0].id));
@@ -179,7 +178,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
           </div>
 
           <div className="calc-shell__body">
-            {/* LEFT FORM */}
             <form className="calc-form no-print" onSubmit={handleCalculate}>
               <div className="calc-field-group">
                 <label className="calc-label">1. Pilih Jalur Pendaftaran</label>
@@ -239,7 +237,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
                 )}
               </div>
 
-              {/* Penggugat / Pemohon Location */}
               <div className="calc-party-box">
                 <div className="calc-party-box__header">
                   <span className="calc-party-box__title">
@@ -291,7 +288,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
                 </div>
               </div>
 
-              {/* Tergugat / Termohon Location (only for gugatan) */}
               {selectedCase?.category === 'gugatan' && (
                 <div className="calc-party-box">
                   <div className="calc-party-box__header">
@@ -370,7 +366,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
               </div>
             </form>
 
-            {/* RIGHT RESULT CARD (Screen View) */}
             <div className="calculator-result-card">
               {!result ? (
                 <div className="calc-empty-state">
@@ -447,7 +442,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
             </div>
           </div>
 
-          {/* DEDICATED OFFICIAL A4 SKUM PRINT SHEET */}
           {result && (
             <div className="print-skum-sheet" aria-hidden="true">
               <div className="print-kop">

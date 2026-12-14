@@ -310,7 +310,6 @@
   color: var(--gray-500);
 }
 
-/* Official A4 SKUM Print Sheet */
 .print-skum-sheet {
   display: none;
 }
@@ -367,8 +366,8 @@
   }
 
   .print-kop__logo {
-    width: 62px;
-    height: 62px;
+    width: 58px;
+    height: 68px;
     object-fit: contain;
     flex-shrink: 0;
   }
