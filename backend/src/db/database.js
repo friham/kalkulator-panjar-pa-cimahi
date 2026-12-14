@@ -1,162 +1,191 @@
-import initSqlJs from 'sql.js';
+import 'dotenv/config';
+import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const DB_PATH = path.join(DATA_DIR, 'panjar.db');
+const DB_HOST = process.env.DB_HOST || '127.0.0.1';
+const DB_PORT = Number(process.env.DB_PORT || 3306);
+const DB_USER = process.env.DB_USER || 'root';
+const DB_PASSWORD = process.env.DB_PASSWORD ?? '';
+const DB_NAME = process.env.DB_NAME || 'db_panjar_pa_cimahi';
 
-let db = null;
+let pool = null;
 
 export async function initDatabase() {
-  if (db) return db;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  const SQL = await initSqlJs();
-  if (fs.existsSync(DB_PATH)) {
-    const fileBuffer = fs.readFileSync(DB_PATH);
-    db = new SQL.Database(fileBuffer);
-  } else {
-    db = new SQL.Database();
-  }
-  createSchema();
-  seedInitialData();
-  persist();
-  return db;
+  if (pool) return pool;
+
+  const bootstrapConn = await mysql.createConnection({
+    host: DB_HOST,
+    port: DB_PORT,
+    user: DB_USER,
+    password: DB_PASSWORD
+  });
+
+  await bootstrapConn.query(
+    `CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+  );
+  await bootstrapConn.end();
+
+  pool = mysql.createPool({
+    host: DB_HOST,
+    port: DB_PORT,
+    user: DB_USER,
+    password: DB_PASSWORD,
+    database: DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+  });
+
+  await createSchema();
+  await seedInitialData();
+  return pool;
 }
 
-export function persist() {
-  if (!db) return;
-  const data = db.export();
-  fs.writeFileSync(DB_PATH, Buffer.from(data));
+export function getPool() {
+  if (!pool) {
+    throw new Error('Database pool belum diinisialisasi.');
+  }
+  return pool;
 }
 
-export function queryAll(sql, params = []) {
-  const stmt = db.prepare(sql);
-  stmt.bind(params);
-  const rows = [];
-  while (stmt.step()) {
-    rows.push(stmt.getAsObject());
+export async function closeDatabase() {
+  if (pool) {
+    await pool.end();
+    pool = null;
   }
-  stmt.free();
+}
+
+export async function queryAll(sql, params = []) {
+  const [rows] = await getPool().execute(sql, params);
   return rows;
 }
 
-export function queryOne(sql, params = []) {
-  const rows = queryAll(sql, params);
+export async function queryOne(sql, params = []) {
+  const rows = await queryAll(sql, params);
   return rows.length > 0 ? rows[0] : null;
 }
 
-export function execute(sql, params = [], shouldPersist = true) {
-  db.run(sql, params);
-  const lastIdRow = queryOne('SELECT last_insert_rowid() as id');
-  if (shouldPersist) persist();
-  return lastIdRow ? lastIdRow.id : null;
+export async function execute(sql, params = []) {
+  const [result] = await getPool().execute(sql, params);
+  return result.insertId ?? null;
 }
 
-function createSchema() {
-  db.run(`
-    PRAGMA foreign_keys = ON;
-
+async function createSchema() {
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      username TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'admin',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      username VARCHAR(60) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      role VARCHAR(30) NOT NULL DEFAULT 'admin',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS cost_components (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      code TEXT NOT NULL UNIQUE,
-      name TEXT NOT NULL,
-      amount INTEGER NOT NULL,
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(150) NOT NULL,
+      amount INT NOT NULL,
       description TEXT,
-      is_active INTEGER NOT NULL DEFAULT 1,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      is_active TINYINT(1) NOT NULL DEFAULT 1,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS radius_zones (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      zone_code TEXT NOT NULL UNIQUE,
-      zone_name TEXT NOT NULL,
-      tarif_panggilan INTEGER NOT NULL,
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      zone_code VARCHAR(30) NOT NULL UNIQUE,
+      zone_name VARCHAR(100) NOT NULL,
+      tarif_panggilan INT NOT NULL,
       description TEXT,
-      sort_order INTEGER NOT NULL DEFAULT 0
-    );
+      sort_order INT NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS wilayah_kelurahan (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kecamatan TEXT NOT NULL,
-      kelurahan TEXT NOT NULL,
-      radius_zone_id INTEGER NOT NULL,
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      kecamatan VARCHAR(100) NOT NULL,
+      kelurahan VARCHAR(120) NOT NULL,
+      radius_zone_id INT NOT NULL,
       notes TEXT,
-      FOREIGN KEY (radius_zone_id) REFERENCES radius_zones(id)
-    );
+      CONSTRAINT fk_wilayah_radius FOREIGN KEY (radius_zone_id) REFERENCES radius_zones(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS case_types (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL CHECK(category IN ('gugatan', 'permohonan')),
-      default_p_calls INTEGER NOT NULL DEFAULT 2,
-      default_t_calls INTEGER NOT NULL DEFAULT 3,
-      has_pbt INTEGER NOT NULL DEFAULT 1,
-      has_ikrar INTEGER NOT NULL DEFAULT 0,
-      icon TEXT NOT NULL DEFAULT 'Scale',
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      slug VARCHAR(100) NOT NULL UNIQUE,
+      name VARCHAR(150) NOT NULL,
+      category ENUM('gugatan', 'permohonan') NOT NULL,
+      default_p_calls INT NOT NULL DEFAULT 2,
+      default_t_calls INT NOT NULL DEFAULT 3,
+      has_pbt TINYINT(1) NOT NULL DEFAULT 1,
+      has_ikrar TINYINT(1) NOT NULL DEFAULT 0,
+      icon VARCHAR(50) NOT NULL DEFAULT 'Scale',
       description TEXT,
-      sort_order INTEGER NOT NULL DEFAULT 0,
-      is_active INTEGER NOT NULL DEFAULT 1
-    );
+      sort_order INT NOT NULL DEFAULT 0,
+      is_active TINYINT(1) NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS announcements (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      category TEXT NOT NULL DEFAULT 'pengumuman',
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(200) NOT NULL,
+      category VARCHAR(50) NOT NULL DEFAULT 'pengumuman',
       excerpt TEXT,
       content TEXT NOT NULL,
-      doc_number TEXT,
-      published_at TEXT NOT NULL DEFAULT (date('now')),
-      is_active INTEGER NOT NULL DEFAULT 1
-    );
+      doc_number VARCHAR(100),
+      published_at DATE NOT NULL,
+      is_active TINYINT(1) NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS calculation_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      case_type_id INTEGER NOT NULL,
-      registration_mode TEXT NOT NULL,
-      p_wilayah_id INTEGER,
-      t_wilayah_id INTEGER,
-      extra_t_count INTEGER NOT NULL DEFAULT 0,
-      total_amount INTEGER NOT NULL,
-      breakdown_json TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (case_type_id) REFERENCES case_types(id)
-    );
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      case_type_id INT NOT NULL,
+      registration_mode VARCHAR(30) NOT NULL,
+      p_wilayah_id INT NULL,
+      t_wilayah_id INT NULL,
+      extra_t_count INT NOT NULL DEFAULT 0,
+      total_amount INT NOT NULL,
+      breakdown_json LONGTEXT NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_logs_case_type FOREIGN KEY (case_type_id) REFERENCES case_types(id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+      CONSTRAINT fk_logs_p_wilayah FOREIGN KEY (p_wilayah_id) REFERENCES wilayah_kelurahan(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+      CONSTRAINT fk_logs_t_wilayah FOREIGN KEY (t_wilayah_id) REFERENCES wilayah_kelurahan(id)
+        ON UPDATE CASCADE ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 
+  await getPool().query(`
     CREATE TABLE IF NOT EXISTS site_settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL
-    );
+      \`key\` VARCHAR(100) PRIMARY KEY,
+      \`value\` TEXT NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
 }
 
-function seedInitialData() {
-  const userCount = queryOne('SELECT COUNT(*) as count FROM users');
+async function seedInitialData() {
+  const userCount = await queryOne('SELECT COUNT(*) as count FROM users');
   if (!userCount || userCount.count === 0) {
     const hash = bcrypt.hashSync('admin123', 10);
-    execute(
+    await execute(
       'INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, ?)',
-      ['Administrator PA Cimahi', 'admin', hash, 'admin'],
-      false
+      ['Administrator PA Cimahi', 'admin', hash, 'admin']
     );
   }
 
-  const compCount = queryOne('SELECT COUNT(*) as count FROM cost_components');
+  const compCount = await queryOne('SELECT COUNT(*) as count FROM cost_components');
   if (!compCount || compCount.count === 0) {
     const components = [
       ['PENDAFTARAN', 'Biaya Pendaftaran (PNBP)', 30000, 'Biaya pendaftaran perkara baru sesuai PP No. 5 Tahun 2019'],
@@ -167,15 +196,14 @@ function seedInitialData() {
       ['METERAI', 'Biaya Meterai', 10000, 'Bea meterai pengesahan produk pengadilan']
     ];
     for (const c of components) {
-      execute(
+      await execute(
         'INSERT INTO cost_components (code, name, amount, description) VALUES (?, ?, ?, ?)',
-        c,
-        false
+        c
       );
     }
   }
 
-  const radiusCount = queryOne('SELECT COUNT(*) as count FROM radius_zones');
+  const radiusCount = await queryOne('SELECT COUNT(*) as count FROM radius_zones');
   if (!radiusCount || radiusCount.count === 0) {
     const zones = [
       ['R1', 'Radius I', 90000, 'Wilayah terdekat dari Kantor PA Kota Cimahi (Jl. Baros, Utama)', 1],
@@ -185,18 +213,17 @@ function seedInitialData() {
       ['GHAIB', 'Ghaib / Tidak Diketahui', 150000, 'Panggilan umum melalui pengumuman resmi / media massa', 5]
     ];
     for (const z of zones) {
-      execute(
+      await execute(
         'INSERT INTO radius_zones (zone_code, zone_name, tarif_panggilan, description, sort_order) VALUES (?, ?, ?, ?, ?)',
-        z,
-        false
+        z
       );
     }
   }
 
-  const wilayahCount = queryOne('SELECT COUNT(*) as count FROM wilayah_kelurahan');
+  const wilayahCount = await queryOne('SELECT COUNT(*) as count FROM wilayah_kelurahan');
   if (!wilayahCount || wilayahCount.count === 0) {
     const rMap = {};
-    for (const row of queryAll('SELECT id, zone_code FROM radius_zones')) {
+    for (const row of await queryAll('SELECT id, zone_code FROM radius_zones')) {
       rMap[row.zone_code] = row.id;
     }
     const wilayahList = [
@@ -219,15 +246,14 @@ function seedInitialData() {
       ['Domisili Tidak Diketahui', 'Ghaib (Alamat Tidak Diketahui)', rMap.GHAIB, 'Khusus pihak tergugat/termohon yang tidak diketahui keberadaannya']
     ];
     for (const w of wilayahList) {
-      execute(
+      await execute(
         'INSERT INTO wilayah_kelurahan (kecamatan, kelurahan, radius_zone_id, notes) VALUES (?, ?, ?, ?)',
-        w,
-        false
+        w
       );
     }
   }
 
-  const caseCount = queryOne('SELECT COUNT(*) as count FROM case_types');
+  const caseCount = await queryOne('SELECT COUNT(*) as count FROM case_types');
   if (!caseCount || caseCount.count === 0) {
     const cases = [
       ['cerai-gugat', 'Cerai Gugat', 'gugatan', 2, 3, 1, 0, 'FileSignature', 'Gugatan perceraian yang diajukan oleh pihak istri kepada suami.', 1],
@@ -240,17 +266,16 @@ function seedInitialData() {
       ['perwalian', 'Perwalian / Asal Usul Anak', 'permohonan', 2, 0, 0, 0, 'HeartHandshake', 'Permohonan penetapan perwalian anak atau pengesahan asal usul anak.', 8]
     ];
     for (const ct of cases) {
-      execute(
+      await execute(
         `INSERT INTO case_types
         (slug, name, category, default_p_calls, default_t_calls, has_pbt, has_ikrar, icon, description, sort_order)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        ct,
-        false
+        ct
       );
     }
   }
 
-  const annCount = queryOne('SELECT COUNT(*) as count FROM announcements');
+  const annCount = await queryOne('SELECT COUNT(*) as count FROM announcements');
   if (!annCount || annCount.count === 0) {
     const items = [
       [
@@ -279,15 +304,14 @@ function seedInitialData() {
       ]
     ];
     for (const a of items) {
-      execute(
+      await execute(
         'INSERT INTO announcements (title, category, excerpt, content, doc_number, published_at) VALUES (?, ?, ?, ?, ?, ?)',
-        a,
-        false
+        a
       );
     }
   }
 
-  const setCount = queryOne('SELECT COUNT(*) as count FROM site_settings');
+  const setCount = await queryOne('SELECT COUNT(*) as count FROM site_settings');
   if (!setCount || setCount.count === 0) {
     const settings = [
       ['court_name', 'Pengadilan Agama Kota Cimahi Kelas IA'],
@@ -303,7 +327,7 @@ function seedInitialData() {
       ['video_subtitle', 'Mengenal tahapan pendaftaran perkara, taksiran panjar biaya (SKUM), dan layanan peradilan elektronik di Pengadilan Agama Kota Cimahi.']
     ];
     for (const s of settings) {
-      execute('INSERT INTO site_settings (key, value) VALUES (?, ?)', s, false);
+      await execute('INSERT INTO site_settings (`key`, `value`) VALUES (?, ?)', s);
     }
   }
 }

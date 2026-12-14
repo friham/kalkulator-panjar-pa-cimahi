@@ -1,6 +1,6 @@
 import { queryAll, queryOne, execute } from '../db/database.js';
 
-export function calculatePanjar({
+export async function calculatePanjar({
   caseTypeId,
   registrationMode = 'reguler',
   pWilayahId,
@@ -8,12 +8,12 @@ export function calculatePanjar({
   extraTCount = 0,
   saveLog = true
 }) {
-  const caseType = queryOne('SELECT * FROM case_types WHERE id = ? AND is_active = 1', [Number(caseTypeId)]);
+  const caseType = await queryOne('SELECT * FROM case_types WHERE id = ? AND is_active = 1', [Number(caseTypeId)]);
   if (!caseType) {
     throw new Error('Jenis perkara tidak ditemukan.');
   }
 
-  const pWilayah = queryOne(
+  const pWilayah = await queryOne(
     `SELECT w.*, r.zone_code, r.zone_name, r.tarif_panggilan
      FROM wilayah_kelurahan w
      JOIN radius_zones r ON w.radius_zone_id = r.id
@@ -29,7 +29,7 @@ export function calculatePanjar({
     if (!tWilayahId) {
       throw new Error('Wilayah Tergugat/Termohon wajib dipilih untuk perkara gugatan.');
     }
-    tWilayah = queryOne(
+    tWilayah = await queryOne(
       `SELECT w.*, r.zone_code, r.zone_name, r.tarif_panggilan
        FROM wilayah_kelurahan w
        JOIN radius_zones r ON w.radius_zone_id = r.id
@@ -41,7 +41,7 @@ export function calculatePanjar({
     }
   }
 
-  const compRows = queryAll('SELECT * FROM cost_components WHERE is_active = 1');
+  const compRows = await queryAll('SELECT * FROM cost_components WHERE is_active = 1');
   const compMap = {};
   for (const row of compRows) {
     compMap[row.code] = row;
@@ -216,7 +216,7 @@ export function calculatePanjar({
   };
 
   if (saveLog) {
-    execute(
+    await execute(
       `INSERT INTO calculation_logs
        (case_type_id, registration_mode, p_wilayah_id, t_wilayah_id, extra_t_count, total_amount, breakdown_json)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,

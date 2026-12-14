@@ -66,11 +66,6 @@ export default function Footer() {
                   <ChevronRight size={14} /> Panduan & Prodeo
                 </Link>
               </li>
-              <li>
-                <Link to="/admin/login">
-                  <ChevronRight size={14} /> Login Administrator
-                </Link>
-              </li>
             </ul>
           </div>
 

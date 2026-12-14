@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, Calculator, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Menu, X, Calculator } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Beranda', to: '/' },
@@ -122,11 +122,6 @@ export default function Navbar() {
                 <Calculator size={15} />
                 <span>Hitung Panjar</span>
               </Link>
-
-              <Link to="/admin/login" className="navbar__link" title="Panel Admin">
-                <ShieldCheck size={16} />
-                <span>Admin</span>
-              </Link>
             </div>
 
             <button
@@ -147,7 +142,6 @@ export default function Navbar() {
           <Link to="/#kalkulator" className="navbar__mobile-link">Kalkulator Panjar Biaya</Link>
           <Link to="/radius-tarif" className="navbar__mobile-link">Daftar Radius & Tarif Cimahi</Link>
           <Link to="/panduan" className="navbar__mobile-link">Panduan & SK Panjar</Link>
-          <Link to="/admin/login" className="navbar__mobile-link">Panel Admin</Link>
         </div>
       )}
     </>
