@@ -77,7 +77,7 @@ export default function RadiusTarifPage() {
             ))}
           </div>
 
-          <div style={{ position: 'relative', minWidth: 260, flex: '0 1 320px' }}>
+          <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 360, width: '100%' }}>
             <Search
               size={16}
               style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }}

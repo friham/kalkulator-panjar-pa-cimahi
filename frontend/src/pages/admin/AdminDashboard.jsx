@@ -643,7 +643,7 @@ export default function AdminDashboard() {
         )}
 
         {tab === 'settings' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '1.5rem' }}>
             <form onSubmit={handleSaveSettings} className="survey-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <h3 style={{ margin: 0, color: 'var(--primary-950)' }}>Pengaturan Umum & Ticker</h3>
               <label className="calc-label">Referensi SK Panjar</label>
@@ -734,7 +734,7 @@ export default function AdminDashboard() {
 
         {tab === 'accounts' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.5rem' }}>
               <form
                 onSubmit={handleUpdateOwnProfile}
                 className="survey-card"
