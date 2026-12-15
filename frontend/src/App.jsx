@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Component, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppDataProvider } from './context/AppDataContext';
 import Navbar from './components/layout/Navbar';
@@ -52,12 +52,42 @@ function LayoutShell() {
   );
 }
 
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Terjadi kesalahan pada tampilan.' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: '#f8fafc' }}>
+          <div style={{ maxWidth: 460, background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '1.75rem', textAlign: 'center', boxShadow: '0 10px 25px rgba(0,0,0,0.08)' }}>
+            <h2 style={{ margin: '0 0 0.5rem', color: '#0d3311' }}>Terjadi Kesalahan Tampilan</h2>
+            <p style={{ margin: '0 0 1.25rem', color: '#475569', fontSize: '0.92rem' }}>{this.state.message}</p>
+            <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
+              Muat Ulang Halaman
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <AppDataProvider>
-      <BrowserRouter>
-        <LayoutShell />
-      </BrowserRouter>
-    </AppDataProvider>
+    <ErrorBoundary>
+      <AppDataProvider>
+        <BrowserRouter>
+          <LayoutShell />
+        </BrowserRouter>
+      </AppDataProvider>
+    </ErrorBoundary>
   );
 }
