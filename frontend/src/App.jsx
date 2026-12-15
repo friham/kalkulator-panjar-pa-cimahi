@@ -2,7 +2,6 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AppDataProvider } from './context/AppDataContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
-import AccessibilityWidget from './components/widgets/AccessibilityWidget';
 import HomePage from './pages/HomePage';
 import RadiusTarifPage from './pages/RadiusTarifPage';
 import PanduanSKPage from './pages/PanduanSKPage';
@@ -27,7 +26,6 @@ function LayoutShell() {
         </Routes>
       </main>
       {!isAdminRoute && <Footer />}
-      {!isAdminRoute && <AccessibilityWidget />}
     </>
   );
 }

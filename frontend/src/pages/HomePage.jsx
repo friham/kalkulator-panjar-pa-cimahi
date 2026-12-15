@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search,
   Calculator,
   Megaphone,
   X,
@@ -19,7 +18,6 @@ import {
 import { useAppData } from '../context/AppDataContext';
 import { formatRupiah } from '../services/api';
 import PanjarCalculator from '../components/calculator/PanjarCalculator';
-import GlobalSearchModal from '../components/modals/GlobalSearchModal';
 
 const ICON_MAP = {
   FileSignature,
@@ -36,9 +34,6 @@ export default function HomePage() {
   const { settings, caseTypes, wilayah, announcements, stats } = useAppData();
   const location = useLocation();
 
-  const [heroTab, setHeroTab] = useState('calc');
-  const [heroSearchInput, setHeroSearchInput] = useState('');
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [tickerHidden, setTickerHidden] = useState(false);
   const [tickerModalOpen, setTickerModalOpen] = useState(false);
 
@@ -68,22 +63,6 @@ export default function HomePage() {
     }
     return wilayah.filter((w) => w.kecamatan === radiusFilter);
   }, [wilayah, radiusFilter]);
-
-  const handleHeroSubmit = (e) => {
-    e.preventDefault();
-    if (heroTab === 'calc') {
-      const q = heroSearchInput.trim().toLowerCase();
-      if (q) {
-        const matchedCase = caseTypes.find((c) => c.name.toLowerCase().includes(q));
-        const matchedWilayah = wilayah.find((w) => w.kelurahan.toLowerCase().includes(q));
-        scrollToCalculator(matchedCase?.id || null, matchedWilayah?.id || null);
-      } else {
-        scrollToCalculator();
-      }
-    } else {
-      setSearchModalOpen(true);
-    }
-  };
 
   const quickCards = useMemo(() => {
     const firstSix = caseTypes.slice(0, 6).map((ct) => ({
@@ -161,54 +140,6 @@ export default function HomePage() {
             Hitung estimasi taksiran awal panjar biaya perkara (SKUM) berdasarkan jenis perkara,
             jalur pendaftaran Reguler atau e-Court, serta zona radius kelurahan di Kota Cimahi.
           </p>
-
-          <div className="hero__search-container animate-fade-in-up">
-            <div className="hero__search-tabs">
-              <button
-                type="button"
-                className={`hero__search-tab ${heroTab === 'calc' ? 'hero__search-tab--active' : ''}`}
-                onClick={() => setHeroTab('calc')}
-              >
-                <Calculator size={15} /> Hitung Cepat Panjar
-              </button>
-              <button
-                type="button"
-                className={`hero__search-tab ${heroTab === 'search' ? 'hero__search-tab--active' : ''}`}
-                onClick={() => {
-                  setHeroTab('search');
-                  setSearchModalOpen(true);
-                }}
-              >
-                <Search size={15} /> Cek Radius Kelurahan & Info SK
-              </button>
-            </div>
-
-            <form className="hero__search-bar" onSubmit={handleHeroSubmit}>
-              <Search size={18} style={{ color: 'rgba(255, 255, 255, 0.88)', flexShrink: 0 }} />
-              <input
-                type="text"
-                className="hero__search-input"
-                value={heroSearchInput}
-                onChange={(e) => setHeroSearchInput(e.target.value)}
-                placeholder={
-                  heroTab === 'calc'
-                    ? 'Ketik jenis perkara atau kelurahan (misal: Cerai Gugat, Baros, Cipageran)...'
-                    : 'Cari kelurahan, radius, atau dokumen SK...'
-                }
-              />
-              <button type="submit" className="hero__search-btn">
-                {heroTab === 'calc' ? (
-                  <>
-                    <Calculator size={15} /> Mulai Hitung
-                  </>
-                ) : (
-                  <>
-                    <Search size={15} /> Cari Info
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
         </div>
       </section>
 
@@ -403,14 +334,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <GlobalSearchModal
-        isOpen={searchModalOpen}
-        onClose={() => setSearchModalOpen(false)}
-        initialQuery={heroSearchInput}
-        onSelectWilayah={(wId) => scrollToCalculator(null, wId)}
-        onSelectCase={(cId) => scrollToCalculator(cId, null)}
-      />
 
       {tickerModalOpen && (
         <div className="modal-overlay" onClick={() => setTickerModalOpen(false)}>

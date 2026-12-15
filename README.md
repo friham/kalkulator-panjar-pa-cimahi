@@ -72,13 +72,9 @@ Laporan kp/
         │   ├── layout/
         │   │   ├── Navbar.jsx                    # Floating glass navbar & mobile drawer (publik)
         │   │   └── Footer.jsx                    # Footer 4 kolom informasi resmi PA Kota Cimahi
-        │   ├── calculator/
-        │   │   ├── PanjarCalculator.jsx          # Kalkulator interaktif 2-kolom & Lembar Cetak A4 SKUM
-        │   │   └── PanjarCalculator.css
-        │   ├── modals/
-        │   │   └── GlobalSearchModal.jsx         # Pencarian cepat kelurahan, jenis perkara & SK
-        │   └── widgets/
-        │       └── AccessibilityWidget.jsx       # Panel aksesibilitas layar
+        │   └── calculator/
+        │       ├── PanjarCalculator.jsx          # Kalkulator interaktif 2-kolom & Lembar Cetak A4 SKUM
+        │       └── PanjarCalculator.css
         └── pages/
             ├── HomePage.jsx                      # Halaman utama (Hero, Kalkulator, Quick Access, Radius)
             ├── RadiusTarifPage.jsx               # Direktori lengkap 15 kelurahan Kota Cimahi & komponen
@@ -237,7 +233,6 @@ Hasil build statis tersimpan di `frontend/dist/`.
 | Fitur / Akses | Masyarakat Umum (Publik) | Administrator (Login JWT) |
 | :--- | :---: | :---: |
 | Akses Beranda, Kalkulator Panjar, Daftar Radius & Panduan | Ya | Ya |
-| Pencarian Kelurahan / Jenis Perkara (`GlobalSearchModal`) | Ya | Ya |
 | Cetak / Simpan PDF Lembar Taksiran Panjar (SKUM A4) | Ya | Ya |
 | Akses Panel `/admin/login` & `/admin/dashboard` | Tidak | Ya |
 | Lihat Statistik & Riwayat Simulasi Perhitungan (`calculation_logs`) | Tidak | Ya |
