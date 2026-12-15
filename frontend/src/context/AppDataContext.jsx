@@ -21,18 +21,18 @@ export function AppDataProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const refreshBootstrap = useCallback(async () => {
+  const refreshBootstrap = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const res = await api.get('/bootstrap');
       if (res.data?.success) {
         setData(res.data.data);
         setError(null);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal memuat data server.');
+      setError(err.response?.data?.message || 'Gagal terhubung ke server backend / database MySQL.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 

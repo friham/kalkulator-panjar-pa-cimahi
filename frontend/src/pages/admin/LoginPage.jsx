@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, Lock, User, UserPlus, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { api } from '../../services/api';
@@ -14,6 +14,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Login Administrator | Kalkulator Panjar PA Kota Cimahi';
+  }, []);
 
   const switchMode = (nextMode) => {
     setMode(nextMode);

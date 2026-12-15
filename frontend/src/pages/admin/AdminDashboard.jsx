@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   LogOut,
   Save,
@@ -20,6 +20,7 @@ import { useAppData } from '../../context/AppDataContext';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     costComponents,
     radiusZones,
@@ -30,7 +31,11 @@ export default function AdminDashboard() {
     refreshBootstrap
   } = useAppData();
 
-  const [tab, setTab] = useState('overview');
+  const validTabs = ['overview', 'radius', 'components', 'cases', 'settings', 'accounts'];
+  const tabParam = searchParams.get('tab');
+  const tab = validTabs.includes(tabParam) ? tabParam : 'overview';
+  const setTab = (nextTab) => setSearchParams({ tab: nextTab });
+
   const [overview, setOverview] = useState({ logs: [], byCaseType: [] });
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -86,6 +91,7 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
+    document.title = 'Admin Dashboard | Kalkulator Panjar PA Kota Cimahi';
     const token = localStorage.getItem('panjar_admin_token');
     if (!token) {
       navigate('/admin/login');
@@ -128,75 +134,107 @@ export default function AdminDashboard() {
   }, [settings]);
 
   const handleSaveRadius = async (rz) => {
-    await api.put(`/admin/radius-zones/${rz.id}`, {
-      zone_name: rz.zone_name,
-      tarif_panggilan: Number(radiusEdits[rz.id]),
-      description: rz.description
-    });
-    await refreshBootstrap();
-    showNotice(`Tarif ${rz.zone_name} berhasil diperbarui.`);
+    try {
+      await api.put(`/admin/radius-zones/${rz.id}`, {
+        zone_name: rz.zone_name,
+        tarif_panggilan: Number(radiusEdits[rz.id]),
+        description: rz.description
+      });
+      await refreshBootstrap({ silent: true });
+      showNotice(`Tarif ${rz.zone_name} berhasil diperbarui.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal memperbarui tarif radius.');
+    }
   };
 
   const handleChangeWilayahZone = async (w, newZoneId) => {
-    await api.put(`/admin/wilayah/${w.id}`, {
-      radius_zone_id: Number(newZoneId),
-      notes: w.notes
-    });
-    await refreshBootstrap();
-    showNotice(`Zona radius Kelurahan ${w.kelurahan} diperbarui.`);
+    try {
+      await api.put(`/admin/wilayah/${w.id}`, {
+        radius_zone_id: Number(newZoneId),
+        notes: w.notes
+      });
+      await refreshBootstrap({ silent: true });
+      showNotice(`Zona radius Kelurahan ${w.kelurahan} diperbarui.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal memperbarui zona radius kelurahan.');
+    }
   };
 
   const handleSaveComponent = async (comp) => {
-    await api.put(`/admin/cost-components/${comp.id}`, {
-      name: comp.name,
-      amount: Number(compEdits[comp.id]),
-      description: comp.description
-    });
-    await refreshBootstrap();
-    showNotice(`Komponen "${comp.name}" berhasil diperbarui.`);
+    try {
+      await api.put(`/admin/cost-components/${comp.id}`, {
+        name: comp.name,
+        amount: Number(compEdits[comp.id]),
+        description: comp.description
+      });
+      await refreshBootstrap({ silent: true });
+      showNotice(`Komponen "${comp.name}" berhasil diperbarui.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal memperbarui komponen biaya.');
+    }
   };
 
   const handleAddCaseType = async (e) => {
     e.preventDefault();
-    await api.post('/admin/case-types', newCase);
-    setNewCase({
-      name: '',
-      category: 'gugatan',
-      default_p_calls: 2,
-      default_t_calls: 3,
-      has_pbt: true,
-      has_ikrar: false,
-      description: ''
-    });
-    await refreshBootstrap();
-    showNotice('Jenis perkara baru berhasil ditambahkan.');
+    try {
+      await api.post('/admin/case-types', newCase);
+      setNewCase({
+        name: '',
+        category: 'gugatan',
+        default_p_calls: 2,
+        default_t_calls: 3,
+        has_pbt: true,
+        has_ikrar: false,
+        description: ''
+      });
+      await refreshBootstrap({ silent: true });
+      showNotice('Jenis perkara baru berhasil ditambahkan.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menambahkan jenis perkara.');
+    }
   };
 
   const handleDeleteCaseType = async (id) => {
-    await api.delete(`/admin/case-types/${id}`);
-    await refreshBootstrap();
-    showNotice('Jenis perkara dinonaktifkan.');
+    try {
+      await api.delete(`/admin/case-types/${id}`);
+      await refreshBootstrap({ silent: true });
+      showNotice('Jenis perkara dinonaktifkan.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menghapus jenis perkara.');
+    }
   };
 
   const handleAddAnnouncement = async (e) => {
     e.preventDefault();
-    await api.post('/admin/announcements', newAnn);
-    setNewAnn({ title: '', category: 'sk', doc_number: '', content: '' });
-    await refreshBootstrap();
-    showNotice('Pengumuman / SK berhasil diterbitkan.');
+    try {
+      await api.post('/admin/announcements', newAnn);
+      setNewAnn({ title: '', category: 'sk', doc_number: '', content: '' });
+      await refreshBootstrap({ silent: true });
+      showNotice('Pengumuman / SK berhasil diterbitkan.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menerbitkan pengumuman.');
+    }
   };
 
   const handleDeleteAnnouncement = async (id) => {
-    await api.delete(`/admin/announcements/${id}`);
-    await refreshBootstrap();
-    showNotice('Pengumuman dihapus.');
+    try {
+      await api.delete(`/admin/announcements/${id}`);
+      await refreshBootstrap({ silent: true });
+      showNotice('Pengumuman dihapus.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menghapus pengumuman.');
+    }
   };
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
-    await api.put('/admin/settings', settingsForm);
-    await refreshBootstrap();
-    showNotice('Pengaturan website berhasil disimpan.');
+    try {
+      await api.put('/admin/settings', settingsForm);
+      await refreshBootstrap({ silent: true });
+      showNotice('Pengaturan website berhasil disimpan.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menyimpan pengaturan.');
+    }
   };
 
   const handleUpdateOwnProfile = async (e) => {

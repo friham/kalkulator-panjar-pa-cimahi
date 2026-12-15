@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Search, Calculator } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { formatRupiah } from '../services/api';
 
 export default function RadiusTarifPage() {
-  const { wilayah, radiusZones, costComponents } = useAppData();
+  const { wilayah, radiusZones, costComponents, error, refreshBootstrap } = useAppData();
   const [search, setSearch] = useState('');
   const [kecFilter, setKecFilter] = useState('Semua');
+
+  useEffect(() => {
+    document.title = 'Daftar Radius & Komponen Biaya | PA Kota Cimahi Kelas IA';
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,6 +39,29 @@ export default function RadiusTarifPage() {
             rincian biaya tetap perkara.
           </p>
         </div>
+
+        {error && (
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#991b1b',
+              padding: '0.9rem 1.15rem',
+              borderRadius: 12,
+              marginBottom: '1.5rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1rem',
+              flexWrap: 'wrap'
+            }}
+          >
+            <span>{error}</span>
+            <button type="button" className="btn-outline" onClick={() => refreshBootstrap()}>
+              Muat Ulang
+            </button>
+          </div>
+        )}
 
         <div className="stats-section__grid" style={{ marginBottom: '2.5rem' }}>
           {radiusZones.map((rz) => (

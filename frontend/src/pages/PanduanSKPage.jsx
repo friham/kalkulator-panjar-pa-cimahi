@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Calculator, ShieldCheck, Laptop, RefreshCw } from 'lucide-react';
 
@@ -23,6 +23,10 @@ const FAQS = [
 
 export default function PanduanSKPage() {
   const [openIdx, setOpenIdx] = useState(0);
+
+  useEffect(() => {
+    document.title = 'Panduan Panjar, e-Court & Prodeo | PA Kota Cimahi Kelas IA';
+  }, []);
 
   return (
     <div style={{ paddingTop: '110px', paddingBottom: '4rem', minHeight: '85vh' }}>

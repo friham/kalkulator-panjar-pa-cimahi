@@ -125,7 +125,7 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
       });
       if (res.data?.success) {
         setResult(res.data.data);
-        refreshBootstrap();
+        refreshBootstrap({ silent: true });
       }
     } catch (err) {
       setCalcError(err.response?.data?.message || 'Terjadi kesalahan saat menghitung panjar.');

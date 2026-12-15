@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  Calculator,
   Megaphone,
   X,
   ArrowRight,
@@ -13,7 +12,8 @@ import {
   ShieldCheck,
   Users,
   Landmark,
-  Info
+  Info,
+  RefreshCw
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { formatRupiah } from '../services/api';
@@ -31,8 +31,7 @@ const ICON_MAP = {
 };
 
 export default function HomePage() {
-  const { settings, caseTypes, wilayah, announcements, stats } = useAppData();
-  const location = useLocation();
+  const { settings, caseTypes, wilayah, announcements, stats, loading, error, refreshBootstrap } = useAppData();
 
   const [tickerHidden, setTickerHidden] = useState(false);
   const [tickerModalOpen, setTickerModalOpen] = useState(false);
@@ -43,11 +42,8 @@ export default function HomePage() {
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
   useEffect(() => {
-    if (location.hash === '#kalkulator') {
-      const el = document.getElementById('kalkulator');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [location.hash]);
+    document.title = 'Kalkulator Panjar Biaya Perkara | Pengadilan Agama Kota Cimahi Kelas IA';
+  }, []);
 
   const scrollToCalculator = (caseId = null, wilayahId = null) => {
     if (caseId) setPreselectedCaseId(caseId);
@@ -142,6 +138,30 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+
+      {error && !loading && (
+        <div className="container" style={{ marginTop: '1.5rem' }}>
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#991b1b',
+              padding: '0.9rem 1.15rem',
+              borderRadius: 12,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1rem',
+              flexWrap: 'wrap'
+            }}
+          >
+            <span>{error} Pastikan backend & MySQL XAMPP sudah aktif.</span>
+            <button type="button" className="btn-outline" onClick={() => refreshBootstrap()}>
+              <RefreshCw size={15} /> Muat Ulang Data
+            </button>
+          </div>
+        </div>
+      )}
 
       <PanjarCalculator
         preselectedCaseId={preselectedCaseId}
