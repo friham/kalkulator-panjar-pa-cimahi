@@ -172,9 +172,6 @@ export default function PanjarCalculator({ preselectedCaseId = null, preselected
               </span>
               <h2 className="calc-shell__title">Kalkulator Panjar Biaya Perkara</h2>
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'rgba(255,255,255,0.88)' }}>
-              {settings.sk_reference || 'Mengacu pada komponen SK Ketua PA Kota Cimahi'}
-            </div>
           </div>
 
           <div className="calc-shell__body">

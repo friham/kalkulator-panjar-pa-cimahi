@@ -148,7 +148,7 @@ INSERT IGNORE INTO `site_settings` (`key`, `value`) VALUES
 ('court_email', 'surat@pa-cimahi.go.id'),
 ('service_hours', 'Senin - Kamis: 08.00 - 16.30 WIB | Jumat: 08.00 - 17.00 WIB'),
 ('ticker_text', 'INFORMASI RESMI: Gunakan Kalkulator Panjar untuk menghitung taksiran awal biaya perkara di PA Kota Cimahi • Pendaftaran via e-Court lebih cepat & hemat biaya panggilan • Sisa panjar perkara dikembalikan 100% kepada pihak berperkara.'),
-('sk_reference', 'Konfigurasi SK Ketua PA Kota Cimahi (Dapat Disesuaikan di Panel Admin)'),
+('sk_reference', 'SK Ketua PA Kota Cimahi'),
 ('video_url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
 ('video_title', 'Panduan Pendaftaran Perkara & e-Court PA Kota Cimahi'),
 ('video_subtitle', 'Mengenal tahapan pendaftaran perkara, taksiran panjar biaya (SKUM), dan layanan peradilan elektronik di Pengadilan Agama Kota Cimahi.');

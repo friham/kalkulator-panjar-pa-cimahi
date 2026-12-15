@@ -266,11 +266,16 @@ Base URL pengembangan: `http://localhost:5000/api`
 }
 ```
 
-### Endpoint Autentikasi & Admin *(Wajib Header `Authorization: Bearer <token>` kecuali Login)*
+### Endpoint Autentikasi & Admin *(Wajib Header `Authorization: Bearer <token>` kecuali Login/Register)*
 | Method | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/login` | Autentikasi admin dan mengembalikan token JWT (`{ username, password }`) |
+| `POST` | `/api/auth/register` | Registrasi akun administrator baru (`{ name, username, password, confirmPassword }`) |
 | `GET` | `/api/auth/me` | Verifikasi token dan profil admin aktif |
+| `GET` | `/api/admin/users` | Ambil daftar akun administrator terdaftar |
+| `POST` | `/api/admin/users` | Buat akun administrator baru dari dashboard |
+| `PUT` | `/api/admin/users/:id` | Custom profil akun (ubah nama, username, role, atau password) |
+| `DELETE` | `/api/admin/users/:id` | Hapus akun administrator (selain akun yang sedang aktif) |
 | `GET` | `/api/admin/overview` | Ambil 100 riwayat kalkulasi terbaru & agregasi rata-rata per jenis perkara |
 | `PUT` | `/api/admin/cost-components/:id` | Perbarui nominal & deskripsi komponen biaya tetap |
 | `PUT` | `/api/admin/radius-zones/:id` | Perbarui tarif panggilan zona radius |

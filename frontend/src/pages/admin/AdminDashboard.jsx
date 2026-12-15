@@ -10,7 +10,10 @@ import {
   Coins,
   Scale,
   Settings,
-  Home
+  Home,
+  UserCog,
+  Pencil,
+  UserPlus
 } from 'lucide-react';
 import { api, formatRupiah } from '../../services/api';
 import { useAppData } from '../../context/AppDataContext';
@@ -30,6 +33,19 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState('overview');
   const [overview, setOverview] = useState({ logs: [], byCaseType: [] });
   const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('panjar_admin_user') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const [usersList, setUsersList] = useState([]);
+  const [profileForm, setProfileForm] = useState({ name: '', username: '', password: '' });
+  const [newUserForm, setNewUserForm] = useState({ name: '', username: '', password: '', role: 'admin' });
+  const [editingUser, setEditingUser] = useState(null);
 
   const [radiusEdits, setRadiusEdits] = useState({});
   const [compEdits, setCompEdits] = useState({});
@@ -51,8 +67,22 @@ export default function AdminDashboard() {
   });
 
   const showNotice = (msg) => {
+    setErrorMsg('');
     setNotice(msg);
-    setTimeout(() => setNotice(''), 3000);
+    setTimeout(() => setNotice(''), 3200);
+  };
+
+  const showError = (msg) => {
+    setNotice('');
+    setErrorMsg(msg);
+    setTimeout(() => setErrorMsg(''), 4000);
+  };
+
+  const loadUsers = async () => {
+    const res = await api.get('/admin/users');
+    if (res.data?.success) {
+      setUsersList(res.data.data);
+    }
   };
 
   useEffect(() => {
@@ -61,10 +91,19 @@ export default function AdminDashboard() {
       navigate('/admin/login');
       return;
     }
-    api
-      .get('/admin/overview')
-      .then((res) => {
-        if (res.data?.success) setOverview(res.data.data);
+    Promise.all([api.get('/admin/overview'), api.get('/auth/me'), api.get('/admin/users')])
+      .then(([ovRes, meRes, usersRes]) => {
+        if (ovRes.data?.success) setOverview(ovRes.data.data);
+        if (meRes.data?.success) {
+          setCurrentUser(meRes.data.user);
+          localStorage.setItem('panjar_admin_user', JSON.stringify(meRes.data.user));
+          setProfileForm({
+            name: meRes.data.user.name || '',
+            username: meRes.data.user.username || '',
+            password: ''
+          });
+        }
+        if (usersRes.data?.success) setUsersList(usersRes.data.data);
       })
       .catch(() => {
         localStorage.removeItem('panjar_admin_token');
@@ -160,6 +199,84 @@ export default function AdminDashboard() {
     showNotice('Pengaturan website berhasil disimpan.');
   };
 
+  const handleUpdateOwnProfile = async (e) => {
+    e.preventDefault();
+    if (!currentUser?.id) return;
+    try {
+      const payload = {
+        name: profileForm.name,
+        username: profileForm.username
+      };
+      if (profileForm.password.trim()) {
+        payload.password = profileForm.password;
+      }
+      const res = await api.put(`/admin/users/${currentUser.id}`, payload);
+      if (res.data?.success) {
+        if (res.data.token) {
+          localStorage.setItem('panjar_admin_token', res.data.token);
+        }
+        localStorage.setItem('panjar_admin_user', JSON.stringify(res.data.data));
+        setCurrentUser(res.data.data);
+        setProfileForm((p) => ({ ...p, password: '' }));
+        await loadUsers();
+        showNotice('Profil & custom akun Anda berhasil diperbarui.');
+      }
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal memperbarui akun.');
+    }
+  };
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/admin/users', newUserForm);
+      setNewUserForm({ name: '', username: '', password: '', role: 'admin' });
+      await loadUsers();
+      showNotice('Akun administrator baru berhasil dibuat.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal membuat akun baru.');
+    }
+  };
+
+  const handleSaveEditedUser = async (e) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    try {
+      const payload = {
+        name: editingUser.name,
+        username: editingUser.username,
+        role: editingUser.role
+      };
+      if (editingUser.password && editingUser.password.trim()) {
+        payload.password = editingUser.password;
+      }
+      const res = await api.put(`/admin/users/${editingUser.id}`, payload);
+      if (res.data?.success) {
+        if (editingUser.id === currentUser?.id) {
+          if (res.data.token) localStorage.setItem('panjar_admin_token', res.data.token);
+          localStorage.setItem('panjar_admin_user', JSON.stringify(res.data.data));
+          setCurrentUser(res.data.data);
+          setProfileForm({ name: res.data.data.name, username: res.data.data.username, password: '' });
+        }
+        setEditingUser(null);
+        await loadUsers();
+        showNotice('Data akun berhasil di-custom.');
+      }
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal memperbarui akun.');
+    }
+  };
+
+  const handleDeleteUser = async (id) => {
+    try {
+      await api.delete(`/admin/users/${id}`);
+      await loadUsers();
+      showNotice('Akun berhasil dihapus.');
+    } catch (err) {
+      showError(err.response?.data?.message || 'Gagal menghapus akun.');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('panjar_admin_token');
     localStorage.removeItem('panjar_admin_user');
@@ -192,6 +309,7 @@ export default function AdminDashboard() {
               <h1 style={{ margin: 0, fontSize: '1.15rem' }}>Admin Dashboard — Kalkulator Panjar</h1>
               <div style={{ fontSize: '0.78rem', color: 'var(--gold-300)' }}>
                 Pengadilan Agama Kota Cimahi Kelas IA
+                {currentUser?.name ? ` • Masuk sebagai ${currentUser.name} (${currentUser.username})` : ''}
               </div>
             </div>
           </div>
@@ -223,13 +341,30 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {errorMsg && (
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #ef4444',
+              color: '#991b1b',
+              padding: '0.8rem 1rem',
+              borderRadius: 10,
+              marginBottom: '1.25rem',
+              fontWeight: 600
+            }}
+          >
+            {errorMsg}
+          </div>
+        )}
+
         <div className="news-filters" style={{ justifyContent: 'flex-start', marginBottom: '1.75rem' }}>
           {[
             { id: 'overview', label: 'Ringkasan & Riwayat', icon: BarChart3 },
             { id: 'radius', label: 'Tarif Radius & Kelurahan', icon: MapPin },
             { id: 'components', label: 'Komponen Biaya', icon: Coins },
             { id: 'cases', label: 'Jenis Perkara', icon: Scale },
-            { id: 'settings', label: 'SK & Pengaturan', icon: Settings }
+            { id: 'settings', label: 'SK & Pengaturan', icon: Settings },
+            { id: 'accounts', label: 'Kelola Akun', icon: UserCog }
           ].map((t) => {
             const Icon = t.icon;
             return (
@@ -593,6 +728,188 @@ export default function AdminDashboard() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'accounts' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+              <form
+                onSubmit={handleUpdateOwnProfile}
+                className="survey-card"
+                style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+              >
+                <h3 style={{ margin: 0, color: 'var(--primary-950)' }}>Custom Akun Saya</h3>
+                <label className="calc-label">Nama Lengkap</label>
+                <input
+                  type="text"
+                  className="calc-input"
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+                  required
+                />
+                <label className="calc-label">Username</label>
+                <input
+                  type="text"
+                  className="calc-input"
+                  value={profileForm.username}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, username: e.target.value }))}
+                  required
+                />
+                <label className="calc-label">Password Baru (kosongkan jika tidak diubah)</label>
+                <input
+                  type="password"
+                  className="calc-input"
+                  placeholder="Minimal 6 karakter..."
+                  value={profileForm.password}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, password: e.target.value }))}
+                />
+                <button type="submit" className="btn-primary">
+                  <Save size={16} /> Simpan Perubahan Akun
+                </button>
+              </form>
+
+              <form
+                onSubmit={handleCreateUser}
+                className="survey-card"
+                style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+              >
+                <h3 style={{ margin: 0, color: 'var(--primary-950)' }}>Buat Akun Baru</h3>
+                <label className="calc-label">Nama Lengkap</label>
+                <input
+                  type="text"
+                  className="calc-input"
+                  placeholder="Nama petugas / admin..."
+                  value={newUserForm.name}
+                  onChange={(e) => setNewUserForm((p) => ({ ...p, name: e.target.value }))}
+                  required
+                />
+                <label className="calc-label">Username</label>
+                <input
+                  type="text"
+                  className="calc-input"
+                  placeholder="Username login..."
+                  value={newUserForm.username}
+                  onChange={(e) => setNewUserForm((p) => ({ ...p, username: e.target.value }))}
+                  required
+                />
+                <label className="calc-label">Password</label>
+                <input
+                  type="password"
+                  className="calc-input"
+                  placeholder="Minimal 6 karakter..."
+                  value={newUserForm.password}
+                  onChange={(e) => setNewUserForm((p) => ({ ...p, password: e.target.value }))}
+                  required
+                />
+                <button type="submit" className="btn-primary">
+                  <UserPlus size={16} /> Buat Akun Admin
+                </button>
+              </form>
+            </div>
+
+            {editingUser && (
+              <form
+                onSubmit={handleSaveEditedUser}
+                className="survey-card"
+                style={{
+                  border: '2px solid var(--gold-500)',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                  gap: '0.85rem',
+                  alignItems: 'end'
+                }}
+              >
+                <div>
+                  <label className="calc-label">Custom Nama</label>
+                  <input
+                    type="text"
+                    className="calc-input"
+                    value={editingUser.name}
+                    onChange={(e) => setEditingUser((p) => ({ ...p, name: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="calc-label">Custom Username</label>
+                  <input
+                    type="text"
+                    className="calc-input"
+                    value={editingUser.username}
+                    onChange={(e) => setEditingUser((p) => ({ ...p, username: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="calc-label">Reset Password (Opsional)</label>
+                  <input
+                    type="password"
+                    className="calc-input"
+                    placeholder="Kosongkan jika tetap..."
+                    value={editingUser.password || ''}
+                    onChange={(e) => setEditingUser((p) => ({ ...p, password: e.target.value }))}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button type="submit" className="btn-primary" style={{ flex: 1 }}>
+                    <Save size={15} /> Simpan
+                  </button>
+                  <button type="button" className="btn-outline" onClick={() => setEditingUser(null)}>
+                    Batal
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="cms-table-responsive">
+              <table className="cms-content-table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Dibuat</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {usersList.map((u) => (
+                    <tr key={u.id}>
+                      <td>
+                        <strong>{u.name}</strong>
+                        {u.id === currentUser?.id && (
+                          <span className="news-card__badge" style={{ marginLeft: 8 }}>
+                            Aktif
+                          </span>
+                        )}
+                      </td>
+                      <td><code>{u.username}</code></td>
+                      <td>{u.role}</td>
+                      <td>{u.created_at}</td>
+                      <td style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          onClick={() => setEditingUser({ ...u, password: '' })}
+                        >
+                          <Pencil size={14} /> Custom
+                        </button>
+                        {u.id !== currentUser?.id && (
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{ color: 'var(--error)', borderColor: '#fecaca' }}
+                            onClick={() => handleDeleteUser(u.id)}
+                          >
+                            <Trash2 size={14} /> Hapus
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
